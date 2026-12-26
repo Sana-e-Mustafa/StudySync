@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: { borderWidth: 1, borderColor: '#4f46e5', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, marginRight: 8, marginBottom: 6 },
   chipOn: { backgroundColor: '#4f46e5' },
-  save: { backgroundColor: '#4f46e5', padding: 14, borderRadius: 8, alignItems: 'center', marginTop: 24 },
-  del: { backgroundColor: '#e53935', padding: 14, borderRadius: 8, alignItems: 'center', marginTop: 10 },
+  save: { backgroundColor: '#0b0935', padding: 14, borderRadius: 8, alignItems: 'center', marginTop: 24 },
+  del: { backgroundColor: '#826766', padding: 14, borderRadius: 8, alignItems: 'center', marginTop: 10 },
   btnText: { color: '#fff', fontWeight: 'bold' },
 });

@@ -22,4 +22,4 @@ const styles = StyleSheet.create({
   barFill: { height: 20, backgroundColor: '#4f46e5', borderRadius: 10 },
   btn: { backgroundColor: '#4f46e5', padding: 14, borderRadius: 8, alignItems: 'center', marginTop: 20 },
   input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 10, marginTop: 6, backgroundColor: '#fff' },
-});
+}); 
