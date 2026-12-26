@@ -1,15 +1,18 @@
+import { useContext } from 'react';
 import { Text, ScrollView, TouchableOpacity, View, StyleSheet } from 'react-native';
 import TaskCard from '../components/TaskCard';
-import { dummyTasks } from '../data/dummyTasks';
+import { TaskContext } from '../context/TaskContext';
 
 export default function DashboardScreen({ navigation }) {
+  const { tasks } = useContext(TaskContext);
+
   return (
     <ScrollView style={{ flex: 1, backgroundColor: '#f3f4f6' }}>
       <Text style={styles.heading}>Study this first</Text>
-      <TaskCard task={dummyTasks[0]} />
+      <TaskCard task={tasks[0]} />
 
       <Text style={styles.heading}>Next deadlines</Text>
-      {dummyTasks.slice(0, 3).map((t) => <TaskCard key={t.id} task={t} />)}
+      {tasks.slice(0, 3).map((t) => <TaskCard key={t.id} task={t} />)}
       <TouchableOpacity onPress={() => navigation.navigate('Tasks')}>
         <Text style={styles.link}>See all</Text>
       </TouchableOpacity>

@@ -1,12 +1,15 @@
+import { useContext } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import TaskCard from '../components/TaskCard';
-import { dummyTasks } from '../data/dummyTasks';
+import { TaskContext } from '../context/TaskContext';
 
 export default function TaskListScreen({ navigation }) {
+  const { tasks } = useContext(TaskContext);
+
   return (
     <View style={{ flex: 1, backgroundColor: '#f3f4f6' }}>
       <FlatList
-        data={dummyTasks}
+        data={tasks}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <TaskCard task={item} onPress={() => navigation.navigate('AddEditTask')} />
