@@ -5,14 +5,22 @@ import { TaskContext } from '../context/TaskContext';
 
 export default function DashboardScreen({ navigation }) {
   const { tasks } = useContext(TaskContext);
+  const openTasks = tasks.filter((t) => !t.done);
+  const openForm = (task) => navigation.navigate('AddEditTask', { taskId: task.id });
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: '#f3f4f6' }}>
       <Text style={styles.heading}>Study this first</Text>
-      <TaskCard task={tasks[0]} />
+      {openTasks.length > 0 ? (
+        <TaskCard task={openTasks[0]} onPress={() => openForm(openTasks[0])} />
+      ) : (
+        <Text style={styles.small}>Nothing to study right now.</Text>
+      )}
 
       <Text style={styles.heading}>Next deadlines</Text>
-      {tasks.slice(0, 3).map((t) => <TaskCard key={t.id} task={t} />)}
+      {openTasks.slice(0, 3).map((t) => (
+        <TaskCard key={t.id} task={t} onPress={() => openForm(t)} />
+      ))}
       <TouchableOpacity onPress={() => navigation.navigate('Tasks')}>
         <Text style={styles.link}>See all</Text>
       </TouchableOpacity>
