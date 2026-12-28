@@ -9,6 +9,12 @@ function taskReducer(tasks, action) {
   switch (action.type) {
     case 'ADD_TASK':
       return [...tasks, action.task];
+    case 'UPDATE_TASK':
+      return tasks.map((t) => (t.id === action.task.id ? action.task : t));
+    case 'DELETE_TASK':
+      return tasks.filter((t) => t.id !== action.id);
+    case 'TOGGLE_DONE':
+      return tasks.map((t) => (t.id === action.id ? { ...t, done: !t.done } : t));
     default:
       return tasks;
   }
