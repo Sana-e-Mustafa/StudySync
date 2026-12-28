@@ -12,7 +12,7 @@ export default function TaskListScreen({ navigation }) {
         data={tasks}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <TaskCard task={item} onPress={() => navigation.navigate('AddEditTask')} />
+          <TaskCard task={item} onPress={() => navigation.navigate('AddEditTask', { taskId: item.id })} />
         )}
         ListEmptyComponent={<Text style={styles.empty}>No tasks yet. Tap + to add your first task.</Text>}
       />
