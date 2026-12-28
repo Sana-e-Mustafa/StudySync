@@ -1,35 +1,53 @@
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { TaskContext } from '../context/TaskContext';
-
-const COLORS = { high: '#e53935', medium: '#fb8c00', low: '#43a047' };
+import { colors, fonts, priorityColors, taskTypes } from '../theme';
 
 export default function TaskCard({ task, onPress }) {
   const { dispatch } = useContext(TaskContext);
+  const look = taskTypes[task.type];
+  const late = task.overdue && !task.done;
 
   return (
-    <TouchableOpacity onPress={onPress} style={[styles.card, task.done && styles.done]}>
-      <View style={[styles.stripe, { backgroundColor: COLORS[task.priority] }]} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.title}>{task.title}</Text>
-        <Text style={styles.sub}>{task.subject} · {task.type}</Text>
-        <Text style={{ color: task.overdue && !task.done ? 'red' : '#444' }}>
+    <TouchableOpacity onPress={onPress} style={[styles.card, task.done && styles.cardDone]}>
+      <View style={[styles.iconBox, { backgroundColor: look.back }]}>
+        <Ionicons name={look.icon} size={24} color={look.front} />
+      </View>
+
+      <View style={styles.middle}>
+        <Text style={[styles.title, task.done && styles.titleDone]}>{task.title}</Text>
+        <Text style={styles.sub}>{task.subject}, {task.type}</Text>
+        <View style={styles.row}>
+          <View style={[styles.dot, { backgroundColor: priorityColors[task.priority] }]} />
+          <Text style={styles.sub}>{task.priority} priority</Text>
+        </View>
+        <Text style={[styles.time, late && { color: colors.overdue }]}>
           {task.done ? 'Completed' : task.timeLeft}
         </Text>
       </View>
-      <TouchableOpacity style={styles.check} onPress={() => dispatch({ type: 'TOGGLE_DONE', id: task.id })}>
-        <Text style={styles.checkText}>{task.done ? '✓' : ''}</Text>
+
+      <TouchableOpacity
+        style={[styles.check, task.done && styles.checkDone]}
+        onPress={() => dispatch({ type: 'TOGGLE_DONE', id: task.id })}
+      >
+        {task.done && <Ionicons name="checkmark" size={20} color="#fff" />}
       </TouchableOpacity>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', backgroundColor: '#fff', padding: 12, marginVertical: 6, marginHorizontal: 12, borderRadius: 10, elevation: 2 },
-  done: { opacity: 0.4 },
-  stripe: { width: 6, borderRadius: 3, marginRight: 10 },
-  check: { width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: '#4f46e5', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginLeft: 10 },
-  checkText: { color: '#4f46e5', fontSize: 16, fontWeight: 'bold' },
-  title: { fontSize: 16, fontWeight: 'bold' },
-  sub: { color: '#666', marginVertical: 2 },
+  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, padding: 14, marginVertical: 6, marginHorizontal: 16, borderRadius: 20 },
+  cardDone: { opacity: 0.6 },
+  iconBox: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  middle: { flex: 1, marginHorizontal: 12 },
+  title: { fontFamily: fonts.semiBold, fontSize: 16, color: colors.text },
+  titleDone: { textDecorationLine: 'line-through' },
+  sub: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  dot: { width: 8, height: 8, borderRadius: 4, marginRight: 6 },
+  time: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.primary, marginTop: 2 },
+  check: { width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  checkDone: { backgroundColor: colors.primary },
 });
