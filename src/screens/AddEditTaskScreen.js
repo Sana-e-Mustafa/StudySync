@@ -1,17 +1,10 @@
 import { useContext, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { TaskContext } from '../context/TaskContext';
+import Chips from '../components/Chips';
 import DeadlinePicker from '../components/DeadlinePicker';
-
-const Chips = ({ options, selected, onSelect }) => (
-  <View style={styles.row}>
-    {options.map((o) => (
-      <TouchableOpacity key={o} onPress={() => onSelect(o)} style={[styles.chip, o === selected && styles.chipOn]}>
-        <Text style={o === selected && { color: '#fff' }}>{o}</Text>
-      </TouchableOpacity>
-    ))}
-  </View>
-);
+import SubjectPicker from '../components/SubjectPicker';
+import { colors, fonts } from '../theme';
 
 export default function AddEditTaskScreen({ navigation, route }) {
   const { tasks, dispatch } = useContext(TaskContext);
@@ -28,21 +21,20 @@ export default function AddEditTaskScreen({ navigation, route }) {
   const [error, setError] = useState('');
 
   const saveTask = () => {
-    if (title.trim() === '' || subject.trim() === '' || deadline === '') {
-      setError('Please fill in title, subject and deadline.');
+    if (title.trim() === '' || subject === '' || deadline === '') {
+      setError('Please add a title, subject and deadline.');
       return;
     }
 
     const task = {
       id: oldTask ? oldTask.id : Date.now().toString(),
       title: title.trim(),
-      subject: subject.trim(),
+      subject,
       type,
       priority,
-      deadline: deadline,
-      timeLeft: 'Due ' + deadline,
-      overdue: false,
+      deadline,
       done: oldTask ? oldTask.done : false,
+      doneOn: oldTask ? oldTask.doneOn : '',
     };
 
     dispatch({ type: oldTask ? 'UPDATE_TASK' : 'ADD_TASK', task });
@@ -57,9 +49,9 @@ export default function AddEditTaskScreen({ navigation, route }) {
   return (
     <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
       <Text style={styles.label}>Title</Text>
-      <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="e.g. Calculus Assignment 3" />
+      <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="e.g. Assignment 3" placeholderTextColor={colors.muted} />
       <Text style={styles.label}>Subject</Text>
-      <TextInput style={styles.input} value={subject} onChangeText={setSubject} placeholder="e.g. Calculus" />
+      <SubjectPicker subject={subject} onSelect={setSubject} />
       <Text style={styles.label}>Type</Text>
       <Chips options={['assignment', 'quiz', 'exam', 'project']} selected={type} onSelect={setType} />
       <Text style={styles.label}>Priority</Text>
@@ -74,7 +66,7 @@ export default function AddEditTaskScreen({ navigation, route }) {
       </TouchableOpacity>
       {oldTask && (
         <TouchableOpacity style={styles.del} onPress={deleteTask}>
-          <Text style={styles.btnText}>Delete</Text>
+          <Text style={styles.delText}>Delete</Text>
         </TouchableOpacity>
       )}
     </ScrollView>
@@ -82,13 +74,11 @@ export default function AddEditTaskScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  label: { fontWeight: 'bold', marginTop: 14, marginBottom: 4 },
-  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 10, backgroundColor: '#fff' },
-  row: { flexDirection: 'row', flexWrap: 'wrap' },
-  chip: { borderWidth: 1, borderColor: '#4f46e5', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, marginRight: 8, marginBottom: 6 },
-  chipOn: { backgroundColor: '#4f46e5' },
-  save: { backgroundColor: '#0b0935', padding: 14, borderRadius: 8, alignItems: 'center', marginTop: 24 },
-  del: { backgroundColor: '#826766', padding: 14, borderRadius: 8, alignItems: 'center', marginTop: 10 },
-  error: { color: 'red', marginTop: 14 },
-  btnText: { color: '#fff', fontWeight: 'bold' },
+  label: { fontFamily: fonts.bold, fontSize: 15, color: colors.text, marginTop: 20, marginBottom: 8 },
+  input: { fontFamily: fonts.regular, fontSize: 15, color: colors.text, backgroundColor: colors.card, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 13 },
+  error: { fontFamily: fonts.semiBold, color: colors.overdue, marginTop: 16 },
+  save: { backgroundColor: colors.primary, padding: 16, borderRadius: 18, alignItems: 'center', marginTop: 28 },
+  btnText: { fontFamily: fonts.bold, fontSize: 16, color: '#fff' },
+  del: { padding: 16, alignItems: 'center', marginTop: 4 },
+  delText: { fontFamily: fonts.semiBold, fontSize: 15, color: colors.overdue },
 });
