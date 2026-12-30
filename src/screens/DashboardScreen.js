@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { Text, ScrollView, TouchableOpacity, View, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import TimeLeft from '../components/TimeLeft';
 import { TaskContext } from '../context/TaskContext';
 import { colors, fonts, taskTypes } from '../theme';
 
@@ -14,7 +15,7 @@ function StudyFirstCard({ task, onPress }) {
       <Text style={styles.heroTitle}>{task.title}</Text>
       <Text style={styles.heroSmall}>{task.subject}</Text>
       <View style={styles.pill}>
-        <Text style={[styles.pillText, task.overdue && { color: colors.overdue }]}>{task.timeLeft}</Text>
+        <TimeLeft deadline={task.deadline} style={styles.pillText} />
       </View>
     </TouchableOpacity>
   );
@@ -27,7 +28,7 @@ function DeadlineTile({ task, onPress }) {
     <TouchableOpacity style={[styles.tile, { backgroundColor: look.back }]} onPress={onPress}>
       <Ionicons name={look.icon} size={26} color={look.front} />
       <Text style={[styles.tileTitle, { color: look.front }]} numberOfLines={2}>{task.title}</Text>
-      <Text style={[styles.tileTime, { color: task.overdue ? colors.overdue : look.front }]}>{task.timeLeft}</Text>
+      <TimeLeft deadline={task.deadline} style={[styles.tileTime, { color: look.front }]} />
     </TouchableOpacity>
   );
 }

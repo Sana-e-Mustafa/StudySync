@@ -2,12 +2,13 @@ import { useContext } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { TaskContext } from '../context/TaskContext';
+import TimeLeft from './TimeLeft';
+import { dateToText } from '../utils/dates';
 import { colors, fonts, priorityColors, taskTypes } from '../theme';
 
 export default function TaskCard({ task, onPress }) {
   const { dispatch } = useContext(TaskContext);
   const look = taskTypes[task.type];
-  const late = task.overdue && !task.done;
 
   return (
     <TouchableOpacity onPress={onPress} style={[styles.card, task.done && styles.cardDone]}>
@@ -22,14 +23,16 @@ export default function TaskCard({ task, onPress }) {
           <View style={[styles.dot, { backgroundColor: priorityColors[task.priority] }]} />
           <Text style={styles.sub}>{task.priority} priority</Text>
         </View>
-        <Text style={[styles.time, late && { color: colors.overdue }]}>
-          {task.done ? 'Completed' : task.timeLeft}
-        </Text>
+        {task.done ? (
+          <Text style={styles.time}>Completed</Text>
+        ) : (
+          <TimeLeft deadline={task.deadline} style={styles.time} />
+        )}
       </View>
 
       <TouchableOpacity
         style={[styles.check, task.done && styles.checkDone]}
-        onPress={() => dispatch({ type: 'TOGGLE_DONE', id: task.id })}
+        onPress={() => dispatch({ type: 'TOGGLE_DONE', id: task.id, date: dateToText(new Date()) })}
       >
         {task.done && <Ionicons name="checkmark" size={20} color="#fff" />}
       </TouchableOpacity>
