@@ -3,15 +3,20 @@ import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native
 import Ionicons from '@expo/vector-icons/Ionicons';
 import TaskCard from '../components/TaskCard';
 import { TaskContext } from '../context/TaskContext';
+import { sortByDeadline } from '../utils/tasks';
 import { colors, fonts } from '../theme';
 
 export default function TaskListScreen({ navigation }) {
   const { tasks } = useContext(TaskContext);
 
+  // Unfinished tasks first, then finished ones. Both are sorted by deadline.
+  const openTasks = sortByDeadline(tasks.filter((t) => !t.done));
+  const doneTasks = sortByDeadline(tasks.filter((t) => t.done));
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <FlatList
-        data={tasks}
+        data={[...openTasks, ...doneTasks]}
         contentContainerStyle={{ paddingBottom: 90 }}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
