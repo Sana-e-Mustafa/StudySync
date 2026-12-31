@@ -1,8 +1,11 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Text, ScrollView, TouchableOpacity, View, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import TaskCard from '../components/TaskCard';
 import TimeLeft from '../components/TimeLeft';
 import { TaskContext } from '../context/TaskContext';
+import { dateToText, isOverdue } from '../utils/dates';
+import { sortByDeadline, sortByUrgency } from '../utils/tasks';
 import { colors, fonts, taskTypes } from '../theme';
 
 // The big blue card for the most urgent task.
@@ -35,18 +38,40 @@ function DeadlineTile({ task, onPress }) {
 
 export default function DashboardScreen({ navigation }) {
   const { tasks } = useContext(TaskContext);
+  const [now, setNow] = useState(new Date());
+
+  // Scores change as time passes, so refresh them every minute.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
   const openTasks = tasks.filter((t) => !t.done);
+  const mostUrgent = sortByUrgency(openTasks, now)[0];
+
+  const today = dateToText(now).slice(0, 10);
+  const todayTasks = sortByDeadline(openTasks.filter((t) => t.deadline.slice(0, 10) === today));
+  const nextTasks = sortByDeadline(openTasks.filter((t) => !isOverdue(t.deadline, now))).slice(0, 3);
+
   const openForm = (task) => navigation.navigate('AddEditTask', { taskId: task.id });
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      {openTasks.length > 0 ? (
-        <StudyFirstCard task={openTasks[0]} onPress={() => openForm(openTasks[0])} />
+      {mostUrgent ? (
+        <StudyFirstCard task={mostUrgent} onPress={() => openForm(mostUrgent)} />
       ) : (
         <View style={styles.hero}>
           <Text style={styles.heroTitle}>Nothing to study right now.</Text>
         </View>
       )}
+
+      <View style={styles.headingRow}>
+        <Text style={styles.heading}>Today's tasks</Text>
+      </View>
+      {todayTasks.map((t) => (
+        <TaskCard key={t.id} task={t} onPress={() => openForm(t)} />
+      ))}
+      {todayTasks.length === 0 && <Text style={styles.empty}>Nothing due today</Text>}
 
       <View style={styles.headingRow}>
         <Text style={styles.heading}>Next deadlines</Text>
@@ -55,10 +80,11 @@ export default function DashboardScreen({ navigation }) {
         </TouchableOpacity>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
-        {openTasks.slice(0, 3).map((t) => (
+        {nextTasks.map((t) => (
           <DeadlineTile key={t.id} task={t} onPress={() => openForm(t)} />
         ))}
       </ScrollView>
+      {nextTasks.length === 0 && <Text style={styles.empty}>No deadlines coming up</Text>}
 
       <TouchableOpacity style={styles.goalCard} onPress={() => navigation.navigate('Goals')}>
         <View style={styles.goalRow}>
@@ -84,6 +110,7 @@ const styles = StyleSheet.create({
 
   headingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, marginTop: 24, marginBottom: 10 },
   heading: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
+  empty: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted, marginHorizontal: 16 },
   link: { fontFamily: fonts.semiBold, fontSize: 14, color: colors.primary },
 
   tiles: { paddingHorizontal: 16, gap: 12 },
