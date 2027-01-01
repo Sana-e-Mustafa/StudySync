@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import TaskCard from '../components/TaskCard';
 import TimeLeft from '../components/TimeLeft';
 import { TaskContext } from '../context/TaskContext';
+import { GoalContext } from '../context/GoalContext';
 import { dateToText, isOverdue } from '../utils/dates';
 import { sortByDeadline, sortByUrgency } from '../utils/tasks';
 import { colors, fonts, taskTypes } from '../theme';
@@ -38,6 +39,8 @@ function DeadlineTile({ task, onPress }) {
 
 export default function DashboardScreen({ navigation }) {
   const { tasks } = useContext(TaskContext);
+  const { goal, minutesToday } = useContext(GoalContext);
+  const goalPercent = Math.min((minutesToday / goal) * 100, 100);
   const [now, setNow] = useState(new Date());
 
   // Scores change as time passes, so refresh them every minute.
@@ -89,9 +92,9 @@ export default function DashboardScreen({ navigation }) {
       <TouchableOpacity style={styles.goalCard} onPress={() => navigation.navigate('Goals')}>
         <View style={styles.goalRow}>
           <Text style={styles.heading}>Today's goal</Text>
-          <Text style={styles.goalText}>60 / 120 min</Text>
+          <Text style={styles.goalText}>{minutesToday} / {goal} min</Text>
         </View>
-        <View style={styles.barBg}><View style={[styles.barFill, { width: '50%' }]} /></View>
+        <View style={styles.barBg}><View style={[styles.barFill, { width: goalPercent + '%' }]} /></View>
       </TouchableOpacity>
     </ScrollView>
   );
