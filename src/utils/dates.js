@@ -39,3 +39,8 @@ export function getTimeLeft(deadline, now) {
   }
   return minutes + ' min left';
 }
+
+// Date -> '2027-01-05' (only the day, without the time)
+export function dateToDay(date) {
+  return dateToText(date).slice(0, 10);
+}
